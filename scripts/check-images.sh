@@ -2,7 +2,7 @@
 set -euo pipefail
 work=$(mktemp -d)
 for service in proxy-api control-plane-ui; do
-  image=$(docker compose images -q "$service")
+  image=$(docker inspect --format '{{.Config.Image}}' "$(docker compose ps -q "$service")")
   test -n "$image"
   docker image save -o "$work/$service.tar" "$image"
   docker run --rm --cap-drop=ALL --security-opt=no-new-privileges \

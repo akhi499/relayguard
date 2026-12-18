@@ -37,7 +37,8 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           for component in proxy-api control-plane-ui; do
             ref="ghcr.io/${GITHUB_REPOSITORY,,}-$component:$GITHUB_REF_NAME"
-            docker tag "$(docker compose images -q "$component")" "$ref"
+            image=$(docker inspect --format '{{.Image}}' "$(docker compose ps -q "$component")")
+            docker tag "$image" "$ref"
             docker push "$ref"
           done
           gh release create "$GITHUB_REF_NAME" release/* --verify-tag --draft --generate-notes
