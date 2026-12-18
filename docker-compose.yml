@@ -1,0 +1,92 @@
+name: relayguard-demo
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: guard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-demo-postgres}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/01-guard.sql:ro
+    networks: [storage]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "guard"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:-demo-redis}
+    command: ["redis-server", "--appendonly", "yes", "--appendfsync", "always", "--maxmemory-policy", "noeviction", "--requirepass", "${REDIS_PASSWORD:-demo-redis}"]
+    networks: [storage]
+    volumes: [ledger:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  proxy-api:
+    build: ./backend
+    networks: [storage, gateway]
+    read_only: true
+    volumes:
+      - journal:/state
+      - ${RATES_PATH:-./backend/rates.example.json}:/srv/rates.json:ro
+    pids_limit: 128
+    tmpfs: ["/tmp:mode=1777,noexec,nosuid,size=8m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      DATABASE_URL: postgresql://guard:${POSTGRES_PASSWORD:-demo-postgres}@postgres:5432/guard
+      REDIS_URL: redis://:${REDIS_PASSWORD:-demo-redis}@redis:6379/0
+      DATA_KEY: ${DATA_KEY:-}
+      LOG_RETENTION_DAYS: ${LOG_RETENTION_DAYS:-30}
+      IDEMPOTENCY_TTL: ${IDEMPOTENCY_TTL:-86400}
+      MAX_BACKLOG: ${MAX_BACKLOG:-100000}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
+      MOCK_UPSTREAM: ${MOCK_UPSTREAM:-true}
+      SEED_DEMO: ${SEED_DEMO:-true}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LOG_PROMPTS: ${LOG_PROMPTS:-false}
+      CACHE_TTL: ${CACHE_TTL:-}
+      TTFT_TIMEOUT: ${TTFT_TIMEOUT:-10}
+      CIRCUIT_FAILURES: ${CIRCUIT_FAILURES:-3}
+      CIRCUIT_COOLDOWN: ${CIRCUIT_COOLDOWN:-30}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  control-plane-ui:
+    build: ./frontend
+    read_only: true
+    tmpfs: ["/tmp:mode=1777,noexec,nosuid,size=32m"]
+    cap_drop: [ALL]
+    pids_limit: 128
+    networks: [gateway]
+    security_opt: ["no-new-privileges:true"]
+    ports:
+      - "127.0.0.1:${UI_PORT:-8080}:8080"
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    depends_on:
+      proxy-api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+volumes:
+  pgdata:
+  ledger:
+  journal:
+networks:
+  storage:
+    internal: true
+  gateway:

@@ -1,0 +1,11 @@
+{
+  "gpt-4o": {
+    "version": "EXAMPLE-REVIEW-ME",
+    "valid_until": "2000-01-01T00:00:00Z",
+    "provider": "openai",
+    "max_input": 128000,
+    "max_output": 16384,
+    "counted_text": false,
+    "standard": {"input": 2.5, "output": 10, "cached": 1.25, "reasoning": 10}
+  }
+}

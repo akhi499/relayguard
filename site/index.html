@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Relayguard | Self-hosted AI spending limits</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="brand.svg" />
+    <script src="demo.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <strong><img width="34" alt="" src="brand.svg" />Relayguard</strong
+      ><a href="#install"
+        >Self-host locally <span aria-hidden="true">↘</span></a
+      >
+    </header>
+    <main>
+      <div class="hero">
+        <section>
+          <div class="meta">
+            <i></i> OPEN SOURCE &nbsp; / &nbsp; SELF-HOSTED BETA
+          </div>
+          <h1>Give your AI<br />agent a <em>limit.</em></h1>
+          <p>
+            Set a budget for each app. Relayguard checks every chat request
+            before it reaches the model and shows you what it cost.
+          </p>
+          <a class="primary" href="#install"
+            >Run a local demo <span aria-hidden="true">↓</span></a
+          >
+        </section>
+        <section class="sim" aria-label="Simulated requests">
+          <div class="row">
+            <strong>Research agent</strong><small>Simulation</small>
+          </div>
+          <div class="money">
+            <output id="spend">$0.00</output> <span id="cap">/ $0.10</span>
+          </div>
+          <progress max="10" value="0" aria-label="Budget used"></progress>
+          <label for="budget"
+            >Budget in cents <output id="label">10¢</output></label
+          >
+          <input
+            id="budget"
+            type="range"
+            min="2"
+            max="40"
+            step="2"
+            value="10"
+          />
+          <div id="dots" aria-hidden="true"></div>
+          <div id="summary" role="status">20 requests at $0.02 each</div>
+          <button type="button" id="run">
+            Run 20 requests <span aria-hidden="true">→</span>
+          </button>
+        </section>
+      </div>
+      <div class="features">
+        <article>
+          <b>01</b>
+          <h2>Limit the blast radius</h2>
+          <p>
+            Give each app a virtual key. Set daily, monthly or lifetime spending
+            limits and revoke access from the dashboard.
+          </p>
+        </article>
+        <article>
+          <b>02</b>
+          <h2>Keep chat streaming</h2>
+          <p>
+            Choose approved fallback models for timeouts and outages. Once
+            output starts, Relayguard stays on the same stream.
+          </p>
+        </article>
+        <article>
+          <b>03</b>
+          <h2>See where it went</h2>
+          <p>
+            Inspect cost, latency, cache hits and fallback attempts. Prompt
+            logging stays off by default.
+          </p>
+        </article>
+      </div>
+      <section id="install">
+        <div class="meta">LOCAL QUICKSTART</div>
+        <h2>Try it without a provider key.</h2>
+        <p>
+          From the extracted source folder, run this command with Python 3 and
+          Docker Compose installed. Open the URL it prints, then use your local
+          demo token. The simulation above runs entirely in this page.
+        </p>
+        <div class="terminal">
+          <code>python bootstrap.py</code><button id="copy">Copy</button>
+        </div>
+        <p>
+          Read README.md and SECURITY.md in the source bundle before connecting
+          a paid provider. This beta targets a single trusted host.
+        </p>
+      </section>
+    </main>
+    <footer>Relayguard &nbsp; / &nbsp; MIT license</footer>
+  </body>
+</html>

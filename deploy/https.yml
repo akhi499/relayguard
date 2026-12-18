@@ -1,0 +1,7 @@
+services:
+  control-plane-ui:
+    ports:
+      - "${TLS_BIND:-127.0.0.1}:${TLS_PORT:-8443}:8443"
+    volumes:
+      - ./deploy/https.conf:/etc/nginx/conf.d/https.conf:ro
+      - ./deploy/certs:/etc/relayguard/tls:ro

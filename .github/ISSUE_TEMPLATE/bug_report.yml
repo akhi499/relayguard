@@ -1,0 +1,24 @@
+name: Report a bug
+description: Share a reproducible problem using mock data
+body:
+  - type: markdown
+    attributes:
+      value: For security reports follow SECURITY.md. Remove all secrets, prompts and identifiable data.
+  - type: input
+    id: version
+    attributes:
+      label: Relayguard version, OS and Docker Compose version
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce with mock traffic
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true

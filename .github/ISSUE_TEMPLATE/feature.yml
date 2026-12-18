@@ -1,0 +1,15 @@
+name: Suggest a feature
+description: Describe an improvement for self-hosted users
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a good outcome look like?
+    validations:
+      required: true
