@@ -15,6 +15,7 @@ Engine 29.10.2 and Compose 5.8.1 built the API and UI images on Windows. The API
 | Accounting | 760 mock input tokens and 10 output tokens per success at $2.50 and $10 per million respectively. Five × $0.002 = $0.01. All 50 request IDs and statuses matched PostgreSQL, and the sum matched Redis |
 | Recovery | After restarting Redis, the balance was unchanged and a repeated idempotency key replayed the original response without another charge |
 | Streaming and access | Forced 429 routed to the fallback with one terminal SSE marker. Revoked key returned 401. Client port rejected admin routes |
+| HTTPS | A temporary certificate verified the Nginx 1.30.9 client listener. Unauthenticated model discovery returned 401 and the admin path returned 404 |
 | In-process benchmark inside Docker | 200 sequential calls, p50 33.37 ms and p95 50.87 ms. Single revocation sample 6.72 ms |
 
 ### Earlier Linux baseline
